@@ -115,20 +115,109 @@ app.MapPut("/funcionario/{id}", (int id, JsonElement body) =>
         message = "Funcionário não encontrado."
     });
 });
-/*
-app.MapDelete("/funcionario", (int id) =>
+
+app.MapDelete("/funcionario/{id}", (int id) =>
 {
-    
+    for (int i = 0; i < totalFuncionarios; i++)
+    {
+        if (funcionarios[i].Id == id)
+        {
+            Funcionario funcionarioRemovido = funcionarios[i];
+            
+            for (int j = i; j < totalFuncionarios - 1; j++)
+            {
+                funcionarios[j] = funcionarios[j + 1];
+            }            
+
+            totalFuncionarios--;
+
+            return Results.Ok(new
+            {
+                mensagem = "Funcionário removido com sucesso.",
+                funcionario = funcionarioRemovido
+            });
+        }
+    }
+
+    return Results.NotFound(new
+    {
+        message = "Funcionário não encontrado."
+    });
 });
 
-app.MapGet("/funcionario/departamento/busca", (string departamento) =>
+app.MapGet("/funcionario/departamento/busca/{departamento}", (string departamento) =>
 {
-    
+     Funcionario[] funcionariosEncontrados = new Funcionario[totalFuncionarios];
+
+    int totalEncontrados = 0;
+
+    for (int i = 0; i < totalFuncionarios; i++)
+    {
+        if (funcionarios[i].Departamento.ToLower() == departamento.ToLower())
+        // if (funcionarios[i].Departamento.ToLower().Equals(departamento, StringComparison.CurrentCultureIgnoreCase))
+        {
+            funcionariosEncontrados[totalEncontrados] = funcionarios[i];
+            totalEncontrados++;
+        }
+    }
+
+    if (totalEncontrados > 0)
+    {
+        Funcionario[] resultadoFinal = new Funcionario[totalEncontrados];
+
+        for (int i = 0; i < totalEncontrados; i++)
+        {
+            resultadoFinal[i] = funcionariosEncontrados[i];
+        }        
+
+        return Results.Ok(new
+        {
+            departamento,
+            funcionarios = funcionariosEncontrados
+        });
+    } 
+
+    return Results.NotFound(new
+    {
+        message = "Nenhum funcionário encontrado para esse departamento."
+    });
 });
 
-app.MapGet("/funcionario/busca", (string nome) =>
+app.MapGet("/funcionario/busca/{nome}", (string nome) =>
 {
-   
-}); */
+   Funcionario[] funcionariosEncontrados = new Funcionario[totalFuncionarios];
+
+    int totalEncontrados = 0;
+
+    for (int i = 0; i < totalFuncionarios; i++)
+    {
+        if (funcionarios[i].Nome.ToLower() == nome.ToLower())
+        {
+            funcionariosEncontrados[totalEncontrados] = funcionarios[i];
+            totalEncontrados++;
+        }
+    }
+
+    if (totalEncontrados > 0)
+    {
+        Funcionario[] resultadoFinal = new Funcionario[totalEncontrados];
+
+        for (int i = 0; i < totalEncontrados; i++)
+        {
+            resultadoFinal[i] = funcionariosEncontrados[i];
+        }        
+
+        return Results.Ok(new
+        {
+            nome,
+            funcionarios = funcionariosEncontrados
+        });
+    } 
+
+    return Results.NotFound(new
+    {
+        message = "Nenhum funcionário encontrado nesse nome."
+    });
+});
 
 app.Run();
